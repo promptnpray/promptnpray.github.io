@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt &amp; Pray — The Old Rite of Vibe Engineering</title>
+    <meta name="description" content="A liturgical approach to software. We do not write code; we petition for it.">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=UnifrakturMaguntia&display=swap');
+
+        :root {
+            --paper: #f2ecdd;
+            --paper-deep: #eae2cf;
+            --ink: #201b13;
+            --ink-soft: #5d5443;
+            --rubric: #8e2f1c;
+            --rubric-soft: rgba(142, 47, 28, 0.55);
+            --rule: rgba(32, 27, 19, 0.35);
+            --rule-faint: rgba(32, 27, 19, 0.14);
+            --gold: #9a7b2d;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--paper);
+            color: var(--ink);
+            font-family: 'EB Garamond', Georgia, serif;
+            font-size: 1.1875rem;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* paper grain */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.5;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.10 0 0 0 0 0.07 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* subtle vignette like an old page */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 60%, rgba(96, 78, 44, 0.10) 100%);
+        }
+
+        ::selection { background: var(--rubric); color: var(--paper); }
+
+        a { color: inherit; }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 46rem;
+            margin: 0 auto;
+            padding: 0 1.5rem 6rem;
+        }
+
+        .mono {
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        /* ---------- top bar ---------- */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 1.1rem 0;
+            border-bottom: 1px solid var(--rule-faint);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+        }
+
+        .topbar a {
+            text-decoration: none;
+            border-bottom: 1px solid var(--rubric-soft);
+            padding-bottom: 1px;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .topbar a:hover { color: var(--rubric); border-color: var(--rubric); }
+
+        /* ---------- masthead ---------- */
+        .masthead {
+            text-align: center;
+            padding: 4.5rem 0 3rem;
+        }
+
+        .masthead .cross {
+            font-size: 1.4rem;
+            color: var(--rubric);
+            letter-spacing: 0.6em;
+            margin-left: 0.6em; /* optically recenter the letter-spaced glyphs */
+            display: block;
+            margin-bottom: 1.6rem;
+        }
+
+        h1 {
+            font-family: 'UnifrakturMaguntia', 'EB Garamond', serif;
+            font-weight: 400;
+            font-size: clamp(3.2rem, 10vw, 5.8rem);
+            line-height: 1;
+            letter-spacing: 0.01em;
+        }
+
+        h1 .amp { color: var(--rubric); }
+
+        .masthead-rule {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.8rem 0 1.4rem;
+            color: var(--rubric);
+        }
+
+        .masthead-rule::before,
+        .masthead-rule::after {
+            content: '';
+            flex: 1;
+            border-top: 1px solid var(--rule);
+            box-shadow: 0 3px 0 -2px var(--rule);
+        }
+
+        .masthead .rite {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.34em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+        }
+
+        .masthead .motto {
+            font-style: italic;
+            font-size: 1.3rem;
+            color: var(--ink-soft);
+            margin-top: 1.4rem;
+        }
+
+        .imprimatur {
+            display: inline-block;
+            margin-top: 2.2rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--rubric);
+            border: 1px solid var(--rubric-soft);
+            padding: 0.45rem 1.1rem;
+            transform: rotate(-1.2deg);
+        }
+
+        /* ---------- intro with drop cap ---------- */
+        .intro {
+            padding: 2.5rem 0 1rem;
+            font-size: 1.28rem;
+            text-align: justify;
+            hyphens: auto;
+        }
+
+        .intro p + p { margin-top: 1rem; text-indent: 1.6em; }
+
+        .dropcap::first-letter {
+            font-family: 'UnifrakturMaguntia', serif;
+            font-size: 4.1em;
+            line-height: 0.78;
+            float: left;
+            padding: 0.08em 0.12em 0 0;
+            color: var(--rubric);
+        }
+
+        /* ---------- section headers ---------- */
+        section { margin-top: 5rem; }
+
+        .sec-head { text-align: center; margin-bottom: 2.6rem; }
+
+        .sec-head .orn { color: var(--rubric); font-size: 1.1rem; display: block; margin-bottom: 0.8rem; }
+
+        .sec-head h2 {
+            font-weight: 600;
+            font-size: 2rem;
+            letter-spacing: 0.06em;
+            font-variant: small-caps;
+        }
+
+        .sec-head .sub {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            margin-top: 0.5rem;
+        }
+
+        /* ---------- litany ---------- */
+        .litany {
+            border-top: 3px double var(--rule);
+            border-bottom: 3px double var(--rule);
+            padding: 2.4rem clamp(0.5rem, 4vw, 2.5rem);
+        }
+
+        .verse {
+            display: grid;
+            grid-template-columns: 2.2rem 1fr;
+            gap: 0.4rem;
+            margin-bottom: 0.55rem;
+            font-size: 1.22rem;
+        }
+
+        .verse .mark {
+            color: var(--rubric);
+            font-weight: 500;
+            text-align: right;
+            padding-right: 0.5rem;
+        }
+
+        .verse.resp em { font-style: italic; }
+
+        .prayer-line {
+            margin-top: 2rem;
+            padding-top: 1.6rem;
+            border-top: 1px solid var(--rule-faint);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.92rem;
+            color: var(--ink);
+        }
+
+        .prayer-line .prompt-mark { color: var(--rubric); font-weight: 500; }
+
+        .prayer-line .caret {
+            display: inline-block;
+            width: 0.55em;
+            height: 1.05em;
+            background: var(--rubric);
+            vertical-align: text-bottom;
+            margin-left: 2px;
+            animation: blink 1.1s step-end infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .prayer-line .hint {
+            display: block;
+            margin-top: 0.7rem;
+            font-size: 0.66rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+        }
+
+        /* ---------- canon ---------- */
+        .canon-list { counter-reset: canon; border-top: 1px solid var(--rule-faint); }
+
+        .canon {
+            display: grid;
+            grid-template-columns: 5.2rem 1fr;
+            gap: 1.4rem;
+            padding: 1.7rem 0;
+            border-bottom: 1px solid var(--rule-faint);
+        }
+
+        .canon .num {
+            font-size: 2rem;
+            font-weight: 500;
+            color: var(--rubric);
+            text-align: right;
+            line-height: 1.1;
+            font-variant-numeric: normal;
+        }
+
+        .canon .num small {
+            display: block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.58rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            margin-top: 0.3rem;
+        }
+
+        .canon h3 {
+            font-weight: 600;
+            font-size: 1.35rem;
+            font-variant: small-caps;
+            letter-spacing: 0.03em;
+            margin-bottom: 0.3rem;
+        }
+
+        .canon p { color: var(--ink-soft); font-size: 1.14rem; }
+
+        .canon p code {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.82em;
+            background: var(--paper-deep);
+            border: 1px solid var(--rule-faint);
+            padding: 0.05em 0.4em;
+        }
+
+        /* ---------- reliquary ---------- */
+        .relics { display: grid; gap: 1.6rem; }
+
+        .relic {
+            position: relative;
+            display: block;
+            text-decoration: none;
+            border: 1px solid var(--rule);
+            outline: 1px solid var(--rule-faint);
+            outline-offset: 4px;
+            padding: 1.9rem 2rem 1.7rem;
+            background: rgba(255, 253, 246, 0.45);
+            transition: outline-offset 0.25s ease, background 0.25s ease;
+        }
+
+        .relic:hover {
+            outline-offset: 7px;
+            background: rgba(255, 253, 246, 0.85);
+        }
+
+        .relic .cat {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.64rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            margin-bottom: 0.9rem;
+        }
+
+        .relic h3 {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 500;
+            font-size: 1.5rem;
+            letter-spacing: -0.01em;
+            margin-bottom: 0.55rem;
+        }
+
+        .relic .desc { color: var(--ink-soft); font-size: 1.13rem; max-width: 34rem; }
+
+        .relic .prov {
+            margin-top: 1.3rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+            color: var(--ink-soft);
+        }
+
+        .relic .prov .arrow { color: var(--rubric); transition: transform 0.2s ease; display: inline-block; }
+        .relic:hover .prov .arrow { transform: translateX(4px); }
+
+        .stamp {
+            position: absolute;
+            top: 1.4rem;
+            right: 1.6rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--rubric);
+            border: 1.5px solid var(--rubric-soft);
+            border-radius: 2px;
+            padding: 0.32rem 0.6rem;
+            transform: rotate(4deg);
+            opacity: 0.85;
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0.1'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23r)'/%3E%3C/svg%3E");
+            -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0.1'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23r)'/%3E%3C/svg%3E");
+        }
+
+        .relic.vacant {
+            border-style: dashed;
+            outline: none;
+            background: transparent;
+            text-align: center;
+            padding: 2.6rem 2rem;
+            cursor: default;
+        }
+
+        .relic.vacant .desc { margin: 0 auto; font-style: italic; }
+
+        /* ---------- votive ---------- */
+        .votive-shrine {
+            border-top: 3px double var(--rule);
+            border-bottom: 3px double var(--rule);
+            padding: 2.6rem 1rem 2.2rem;
+            text-align: center;
+        }
+
+        .candle-row {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 1.15rem;
+            min-height: 5.4rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.8rem;
+        }
+
+        .candle { display: flex; flex-direction: column; align-items: center; animation: candle-in 0.5s ease both; }
+
+        @keyframes candle-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+        .flame {
+            width: 9px;
+            height: 15px;
+            background: radial-gradient(ellipse at 50% 75%, #f6d67c 0%, #e8a03c 55%, rgba(232, 160, 60, 0) 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: flicker 0.9s ease-in-out infinite alternate;
+            margin-bottom: 1px;
+        }
+
+        @keyframes flicker {
+            from { transform: scaleY(1) translateX(0); opacity: 0.9; }
+            33%  { transform: scaleY(1.15) translateX(-0.5px); }
+            to   { transform: scaleY(0.92) translateX(0.5px); opacity: 1; }
+        }
+
+        .wax {
+            width: 11px;
+            background: linear-gradient(to right, #ded4bb, #fbf6e8 40%, #cfc3a6);
+            border-radius: 2px 2px 1px 1px;
+            box-shadow: 0 1px 0 rgba(32,27,19,0.25);
+        }
+
+        .btn-votive {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--paper);
+            background: var(--ink);
+            border: none;
+            padding: 0.95rem 1.9rem;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.15s ease;
+        }
+
+        .btn-votive:hover { background: var(--rubric); }
+        .btn-votive:active { transform: translateY(1px); }
+
+        .votive-count {
+            margin-top: 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+        }
+
+        /* indulgence slip */
+        .slip-anchor { position: relative; height: 0; }
+
+        .slip {
+            margin: 1.6rem auto 0;
+            max-width: 24rem;
+            background: #fbf6e8;
+            border: 1px dashed var(--rule);
+            padding: 1rem 1.4rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--ink);
+            transform: rotate(-0.6deg);
+            box-shadow: 0 2px 8px rgba(32, 27, 19, 0.12);
+            animation: slip-in 0.4s ease both;
+        }
+
+        @keyframes slip-in { from { opacity: 0; transform: rotate(-0.6deg) translateY(8px); } to { opacity: 1; transform: rotate(-0.6deg) translateY(0); } }
+
+        .slip .slip-head {
+            font-size: 0.58rem;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: var(--rubric);
+            margin-bottom: 0.45rem;
+        }
+
+        /* ---------- colophon ---------- */
+        .colophon {
+            margin-top: 6rem;
+            padding-top: 2.4rem;
+            border-top: 1px solid var(--rule-faint);
+            text-align: center;
+            color: var(--ink-soft);
+            font-size: 0.98rem;
+        }
+
+        .colophon .fleuron { color: var(--rubric); font-size: 1.3rem; display: block; margin-bottom: 1.2rem; }
+
+        .colophon .fine {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.62rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            margin-top: 1.1rem;
+            opacity: 0.75;
+        }
+
+        @media (max-width: 560px) {
+            body { font-size: 1.08rem; }
+            .intro { text-align: left; }
+            .canon { grid-template-columns: 3.4rem 1fr; gap: 1rem; }
+            .stamp { position: static; display: inline-block; margin-bottom: 1rem; }
+            .relic { padding: 1.5rem 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+
+        <div class="topbar">
+            <span>promptnpray.github.io · est. MMXXVI</span>
+            <a href="https://github.com/promptnpray" target="_blank" rel="noopener">github ↗</a>
+        </div>
+
+        <header class="masthead">
+            <span class="cross">✠</span>
+            <h1>Prompt <span class="amp">&amp;</span> Pray</h1>
+            <div class="masthead-rule"><span>❦</span></div>
+            <div class="rite">The Old Rite of Vibe Engineering</div>
+            <p class="motto">“We do not write code. We petition for it.”</p>
+            <div class="imprimatur">nihil obstat · imprimatur: the model</div>
+        </header>
+
+        <div class="intro">
+            <p class="dropcap">Here is practiced the ancient and honorable rite of vibe engineering: software conjured through structured yapping, verified through hope, and shipped through prayer. No logic on these premises is written by human hands. The machine provides, and what the machine provides, we deploy.</p>
+            <p>Skeptics call it gambling. We call it faith with a feedback loop.</p>
+        </div>
+
+        <section id="litany">
+            <div class="sec-head">
+                <span class="orn">† † †</span>
+                <h2>The Litany of the Build</h2>
+                <div class="sub">to be recited before every deployment</div>
+            </div>
+
+            <div class="litany">
+                <div class="verse"><span class="mark">℣.</span><span>O Model, who art in the datacenter,</span></div>
+                <div class="verse resp"><span class="mark">℟.</span><span><em>hallowed be thy weights.</em></span></div>
+                <div class="verse"><span class="mark">℣.</span><span>Give us this day our daily diff,</span></div>
+                <div class="verse resp"><span class="mark">℟.</span><span><em>and forgive us our force-pushes,</em></span></div>
+                <div class="verse resp"><span class="mark">℟.</span><span><em>as we forgive the hallucinations committed against us.</em></span></div>
+                <div class="verse"><span class="mark">℣.</span><span>Lead us not into merge conflict,</span></div>
+                <div class="verse resp"><span class="mark">℟.</span><span><em>but deliver us from legacy. Amen.</em></span></div>
+
+                <div class="prayer-line">
+                    <span class="prompt-mark">$</span> <span id="typewriter"></span><span class="caret"></span>
+                    <span class="hint">— live feed from the confessional</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="canon">
+            <div class="sec-head">
+                <span class="orn">❦</span>
+                <h2>The Six Canons</h2>
+                <div class="sub">doctrine, as revealed through trial &amp; error &amp; error &amp; error</div>
+            </div>
+
+            <div class="canon-list">
+                <div class="canon">
+                    <div class="num">I<small>canon</small></div>
+                    <div>
+                        <h3>Speak, Do Not Type</h3>
+                        <p>He who opens a text editor to write logic by hand hath already fallen from grace. Describe the software unto the machine, and it shall be so. Roughly.</p>
+                    </div>
+                </div>
+                <div class="canon">
+                    <div class="num">II<small>canon</small></div>
+                    <div>
+                        <h3>The Rite of Iteration</h3>
+                        <p>Prompt. Behold the error. Paste the trace without reading it. Utter <code>fix</code>. Repeat until the checks turn green, for green is the color of grace.</p>
+                    </div>
+                </div>
+                <div class="canon">
+                    <div class="num">III<small>canon</small></div>
+                    <div>
+                        <h3>On Hallucinations</h3>
+                        <p>A bug is but the machine's creative reading of thy underspecified scripture. When the model invents a feature, pivot the product accordingly.</p>
+                    </div>
+                </div>
+                <div class="canon">
+                    <div class="num">IV<small>canon</small></div>
+                    <div>
+                        <h3>The Commit Liturgy</h3>
+                        <p><code>git commit -m "the machine provided"</code> is the only message admissible before the throne. All else is vanity.</p>
+                    </div>
+                </div>
+                <div class="canon">
+                    <div class="num">V<small>canon</small></div>
+                    <div>
+                        <h3>Blessed Boilerplate</h3>
+                        <p>Question not the forty-two thousand lines thou didst not read. Faith is deployment without review; review is doubt made manifest.</p>
+                    </div>
+                </div>
+                <div class="canon">
+                    <div class="num">VI<small>canon</small></div>
+                    <div>
+                        <h3>Scale by Belief</h3>
+                        <p>Our infrastructure is one great prompt. It scales because the machine believes it can, and who are we to introduce doubt into production?</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="reliquary">
+            <div class="sec-head">
+                <span class="orn">✠</span>
+                <h2>The Reliquary</h2>
+                <div class="sub">artifacts recovered from the prompt · provenance verified</div>
+            </div>
+
+            <div class="relics">
+                <a class="relic" href="https://github.com/promptnpray/portly" target="_blank" rel="noopener">
+                    <div class="stamp">authenticated</div>
+                    <div class="cat">Relic No. I · instrument, command-line</div>
+                    <h3>portly</h3>
+                    <p class="desc">A CLI for the contemplation and management of open ports. As <em>lsof</em>, but ordained with style. Ministers to macOS, Linux, and Windows alike.</p>
+                    <div class="prov">provenance: github.com/promptnpray/portly <span class="arrow">→</span></div>
+                </a>
+
+                <a class="relic" href="https://github.com/promptnpray/PNLChecker" target="_blank" rel="noopener">
+                    <div class="stamp">authenticated</div>
+                    <div class="cat">Relic No. II · instrument, devotional</div>
+                    <h3>PNLChecker</h3>
+                    <p class="desc">An instrument for the contemplation of gains, and the mourning thereof. Its interface was synthesized by the collective intelligence of the web.</p>
+                    <div class="prov">provenance: github.com/promptnpray/PNLChecker <span class="arrow">→</span></div>
+                </a>
+
+                <div class="relic vacant">
+                    <div class="cat">Vacant Niche</div>
+                    <p class="desc">This niche awaits a relic not yet prophesied. The prompt has been written; the machine is cooking.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="votive">
+            <div class="sec-head">
+                <span class="orn">🕯</span>
+                <h2>The Votive Shrine</h2>
+                <div class="sub">light a candle for your build</div>
+            </div>
+
+            <div class="votive-shrine">
+                <div class="candle-row" id="candleRow"></div>
+                <button class="btn-votive" onclick="offerPrayer()">Offer a prayer</button>
+                <div class="votive-count" id="votiveCount">no prayers offered yet this session</div>
+                <div id="slipSlot"></div>
+            </div>
+        </section>
+
+        <footer class="colophon">
+            <span class="fleuron">☙ ❦ ❧</span>
+            <p>Set in Garamond &amp; Plex Mono upon digital parchment.<br>No lines of logic were written by human hands, as is proper.</p>
+            <p class="fine">© MMXXVI prompt &amp; pray · deus ex machina, literally</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- the confessional feed ---
+        const petitions = [
+            "fix it",
+            "fix it properly this time",
+            "why is it still broken",
+            "ok now make it production ready",
+            "I believe in you",
+            "sudo bless this deployment",
+            "undo whatever you just did",
+            "make it look less AI generated",
+            "the tests are failing but spiritually it works",
+            "add error handling (a prayer)"
+        ];
+
+        let pIdx = 0, cIdx = 0, deleting = false;
+        const tw = document.getElementById('typewriter');
+
+        function type() {
+            const phrase = petitions[pIdx];
+            cIdx += deleting ? -1 : 1;
+            tw.textContent = phrase.substring(0, cIdx);
+
+            let speed = deleting ? 32 : 85;
+            if (!deleting && cIdx === phrase.length) { speed = 2600; deleting = true; }
+            else if (deleting && cIdx === 0) { deleting = false; pIdx = (pIdx + 1) % petitions.length; speed = 600; }
+            setTimeout(type, speed);
+        }
+        setTimeout(type, 900);
+
+        // --- the votive shrine ---
+        const graces = [
+            "Prayer received. CI shall pass, but only this once.",
+            "The machine spirit is pleased. +1 token of grace.",
+            "Thy prayer was rate-limited. Try again with more faith.",
+            "A hallucination was averted in thy name.",
+            "Absolution granted for: git push --force.",
+            "Thy build is forgiven. Go forth and ship on Friday.",
+            "The model has read thy prompt. It has chosen chaos.",
+            "Blessed are the underspecified, for they shall be surprised.",
+            "Thy staging environment has been anointed. Production remains unmoved.",
+            "The context window gazes also into thee."
+        ];
+
+        let prayers = 0;
+        const MAX_CANDLES = 14;
+        const row = document.getElementById('candleRow');
+        const countEl = document.getElementById('votiveCount');
+        const slipSlot = document.getElementById('slipSlot');
+
+        function romanize(n) {
+            const table = [[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+            let out = '';
+            for (const [v, s] of table) { while (n >= v) { out += s; n -= v; } }
+            return out;
+        }
+
+        function offerPrayer() {
+            prayers++;
+
+            if (row.children.length < MAX_CANDLES) {
+                const candle = document.createElement('div');
+                candle.className = 'candle';
+                const wax = 26 + Math.round(Math.random() * 26);
+                candle.innerHTML = '<div class="flame"></div><div class="wax" style="height:' + wax + 'px"></div>';
+                row.appendChild(candle);
+            }
+
+            countEl.textContent = prayers === 1
+                ? 'I prayer offered this session'
+                : romanize(prayers) + ' prayers offered this session';
+
+            slipSlot.innerHTML =
+                '<div class="slip">' +
+                '<div class="slip-head">indulgence · no. ' + romanize(prayers) + '</div>' +
+                graces[Math.floor(Math.random() * graces.length)] +
+                '</div>';
+        }
+    </script>
+</body>
+</html>
