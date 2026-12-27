@@ -1,505 +1,588 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prompt &amp; Pray — vibecoding, with a seatbelt</title>
-    <meta name="description" content="Vibecoding and engineering. Same prompt, 200 runs: see what praying does, and what testing does.">
-    <meta name="theme-color" content="#1b24c9">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b24c9'/%3E%3Ctext x='16' y='25' font-family='Arial Black,Arial' font-weight='900' font-size='26' text-anchor='middle' fill='%23ffd21f'%3E%26amp;%3C/text%3E%3C/svg%3E">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;600&display=swap">
-    <style>
-        :root {
-            --blue: #1b24c9;
-            --blue-deep: #111785;
-            --white: #f4f6ff;
-            --soft: #c3c8ff;
-            --yellow: #ffd21f;
-            --line: rgba(244, 246, 255, 0.28);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt &amp; Pray</title>
+<meta name="description" content="Vibecoding and engineering. A page made entirely out of its own source code.">
+<meta name="theme-color" content="#060607">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23060607'/%3E%3Ctext x='16' y='25' font-family='monospace' font-weight='700' font-size='27' text-anchor='middle' fill='%23ff5a1f'%3E%26amp;%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --bg: #060607; --ink: #ece7dc; --dim: #8d897f; --hot: #ff5a1f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-underline-offset: 5px; text-decoration-color: var(--hot); }
+  a:hover { color: var(--hot); }
+  a:focus-visible, input:focus-visible { outline: 2px solid var(--hot); outline-offset: 4px; }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+  .bar {
+    position: fixed; z-index: 3; top: 0; left: 0; right: 0;
+    display: flex; justify-content: space-between;
+    padding: 1.1rem clamp(1rem, 4vw, 2.5rem);
+    font-size: 0.8rem;
+  }
 
-        body {
-            background: var(--blue);
-            color: var(--white);
-            font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-            font-size: 1.125rem;
-            line-height: 1.5;
-            -webkit-font-smoothing: antialiased;
-        }
+  section { padding: 6rem clamp(1rem, 4vw, 2.5rem) 3rem; }
+  .cap { max-width: 36rem; }
+  h1, h2 { font-size: 1.15rem; line-height: 1.35; margin-bottom: 0.6rem; }
+  p { color: var(--dim); font-size: 0.9rem; }
+  p + p { margin-top: 0.6rem; }
+  code { color: var(--ink); }
+  .hot { color: var(--hot); }
 
-        ::selection { background: var(--yellow); color: var(--blue-deep); }
+  canvas, .shade, .temp { display: none; }
 
-        a { color: inherit; }
-
-        a:focus-visible, button:focus-visible, input:focus-visible + .switch {
-            outline: 3px solid var(--yellow);
-            outline-offset: 3px;
-        }
-
-        .wrap { max-width: 1120px; margin: 0 auto; padding: 0 clamp(1.1rem, 4vw, 2.5rem); }
-
-        .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
-
-        nav {
-            display: flex;
-            justify-content: space-between;
-            padding: 1.25rem 0;
-            border-bottom: 2px solid var(--white);
-            font-weight: 800;
-            font-stretch: 118%;
-        }
-
-        nav a { text-decoration: none; }
-        nav a:hover { color: var(--yellow); }
-
-        /* hero */
-        header { padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(3rem, 7vw, 5rem); }
-
-        h1 {
-            font-size: clamp(3rem, 16vw, 11.5rem);
-            font-weight: 900;
-            font-stretch: 125%;
-            line-height: 0.84;
-            letter-spacing: -0.035em;
-            text-transform: uppercase;
-        }
-
-        h1 span { display: block; }
-        h1 .pray { color: var(--yellow); text-align: right; }
-
-        .lede {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2rem;
-            margin-top: 3rem;
-            padding-top: 1.5rem;
-            border-top: 2px solid var(--white);
-        }
-
-        .lede p { max-width: 30rem; }
-        .lede p:first-child { font-size: 1.6rem; font-weight: 700; line-height: 1.25; }
-        .lede p:last-child { color: var(--soft); justify-self: end; }
-
-        h2 {
-            font-size: clamp(2rem, 5.5vw, 4rem);
-            font-weight: 900;
-            font-stretch: 112%;
-            line-height: 0.95;
-            letter-spacing: -0.02em;
-            text-transform: uppercase;
-        }
-
-        /* experiment */
-        .lab { background: var(--blue-deep); padding: clamp(3rem, 7vw, 5.5rem) 0; }
-
-        .lab > .wrap > p { margin-top: 1rem; color: var(--soft); max-width: 38rem; }
-
-        .lab-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-            gap: clamp(2rem, 5vw, 4rem);
-            margin-top: 2.75rem;
-            align-items: start;
-        }
-
-        .prompt-box {
-            font-size: 0.9rem;
-            border: 2px solid var(--line);
-            padding: 0.9rem 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        fieldset { border: 0; }
-        legend { font-weight: 800; margin-bottom: 0.5rem; }
-
-        .control {
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 1rem;
-            align-items: center;
-            padding: 0.8rem 0;
-            border-bottom: 1px solid var(--line);
-            cursor: pointer;
-            position: relative;
-        }
-
-        .control input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-
-        .switch {
-            width: 3.2rem;
-            height: 1.75rem;
-            border: 2px solid var(--white);
-            position: relative;
-        }
-
-        .switch::after {
-            content: '';
-            position: absolute;
-            top: 3px;
-            left: 3px;
-            width: 1.1rem;
-            height: calc(100% - 6px);
-            background: var(--white);
-            transition: transform 0.18s ease, background 0.18s ease;
-        }
-
-        input:checked + .switch { border-color: var(--yellow); }
-        input:checked + .switch::after { transform: translateX(1.45rem); background: var(--yellow); }
-
-        .control b { display: block; line-height: 1.2; }
-        .control small { display: block; color: var(--soft); font-size: 0.92rem; }
-
-        button {
-            margin-top: 1.5rem;
-            width: 100%;
-            font: inherit;
-            font-weight: 900;
-            font-stretch: 125%;
-            font-size: 1.4rem;
-            text-transform: uppercase;
-            background: var(--yellow);
-            color: var(--blue-deep);
-            border: 0;
-            padding: 1rem;
-            cursor: pointer;
-            box-shadow: 6px 6px 0 var(--white);
-            transition: transform 0.08s ease, box-shadow 0.08s ease;
-        }
-
-        button:hover { transform: translate(2px, 2px); box-shadow: 4px 4px 0 var(--white); }
-        button:active { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--white); }
-
-        .score { display: flex; align-items: baseline; gap: 0.9rem; flex-wrap: wrap; }
-
-        .score strong {
-            font-size: clamp(4rem, 10vw, 7rem);
-            font-weight: 900;
-            font-stretch: 125%;
-            line-height: 0.9;
-            color: var(--yellow);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .score span { font-weight: 700; }
-
-        .runs {
-            display: grid;
-            grid-template-columns: repeat(20, 1fr);
-            gap: 4px;
-            margin: 1.5rem 0 1rem;
-        }
-
-        .run {
-            aspect-ratio: 1;
-            border: 2px solid var(--line);
-            transition: background 0.25s ease, border-color 0.25s ease;
-        }
-
-        .run.ok { background: var(--yellow); border-color: var(--yellow); }
-
-        .legend { display: flex; gap: 1.5rem; font-size: 0.8rem; color: var(--soft); }
-        .legend i { display: inline-block; width: 0.75rem; height: 0.75rem; border: 2px solid var(--line); margin-right: 0.4rem; }
-        .legend i.ok { background: var(--yellow); border-color: var(--yellow); }
-
-        .verdict { margin-top: 1.5rem; font-size: 1.5rem; font-weight: 800; line-height: 1.25; min-height: 3.8rem; }
-        .footnote { margin-top: 1rem; font-size: 0.78rem; color: var(--soft); }
-
-        /* rules */
-        .rules { padding: clamp(3.5rem, 8vw, 6rem) 0; }
-
-        ol { list-style: none; margin-top: 2.5rem; border-top: 2px solid var(--white); }
-
-        li {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem 2rem;
-            padding: 1.5rem 0;
-            border-bottom: 1px solid var(--line);
-        }
-
-        li h3 { font-size: clamp(1.4rem, 2.8vw, 2rem); font-weight: 800; font-stretch: 110%; line-height: 1.1; }
-        li p { color: var(--soft); max-width: 32rem; }
-
-        /* work */
-        .work { background: var(--yellow); color: var(--blue-deep); padding: clamp(3.5rem, 8vw, 6rem) 0; }
-        .work a:focus-visible { outline-color: var(--blue-deep); }
-        .work ::selection { background: var(--blue-deep); color: var(--yellow); }
-
-        .work > .wrap > p { margin-top: 1rem; font-weight: 600; }
-
-        .project {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            gap: 2rem;
-            margin-top: 2.5rem;
-            padding-top: 2rem;
-            border-top: 3px solid var(--blue-deep);
-        }
-
-        .project h3 {
-            font-size: clamp(3.2rem, 9vw, 6.5rem);
-            font-weight: 900;
-            font-stretch: 125%;
-            line-height: 0.9;
-            letter-spacing: -0.03em;
-        }
-
-        .project .about p { margin-top: 1rem; max-width: 28rem; font-weight: 500; }
-
-        .link {
-            display: inline-block;
-            margin-top: 1.5rem;
-            font-weight: 800;
-            font-stretch: 115%;
-            text-decoration-thickness: 3px;
-            text-underline-offset: 6px;
-        }
-
-        .link:hover { text-decoration-thickness: 6px; }
-
-        .term {
-            background: var(--blue-deep);
-            color: var(--white);
-            padding: 1.25rem;
-            font-size: 0.85rem;
-            line-height: 1.8;
-            align-self: start;
-            overflow-x: auto;
-        }
-
-        .term .p { color: var(--yellow); }
-        .term .c { color: var(--soft); }
-
-        .next {
-            margin-top: 3rem;
-            padding: 1.5rem;
-            border: 3px dashed var(--blue-deep);
-            font-weight: 700;
-        }
-
-        footer { padding: 3rem 0 2.5rem; }
-
-        footer .big {
-            font-size: clamp(2rem, 6.2vw, 4.5rem);
-            font-weight: 900;
-            font-stretch: 118%;
-            line-height: 1;
-            text-transform: uppercase;
-        }
-
-        footer .big em { font-style: normal; color: var(--yellow); }
-
-        footer .small {
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-top: 2.5rem;
-            padding-top: 1rem;
-            border-top: 2px solid var(--white);
-            font-size: 0.8rem;
-        }
-
-        @media (max-width: 800px) {
-            .lede, .lab-grid, .project, li { grid-template-columns: minmax(0, 1fr); }
-            .lede p:last-child { justify-self: start; }
-            .runs { gap: 2px; }
-            .run { border-width: 1px; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::after { transition: none !important; }
-        }
-    </style>
+  /* everything below only applies once WebGL is actually running */
+  .gl canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .gl .shade {
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 46vh; z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgb(6,6,7) 40%, rgba(6,6,7,0.88) 68%, transparent);
+  }
+  .gl section { height: 170vh; padding: 0; }
+  .gl section:first-of-type, .gl section:last-of-type { height: 100vh; }
+  .gl .cap {
+    position: fixed; z-index: 2;
+    left: clamp(1rem, 4vw, 2.5rem); right: 1rem;
+    bottom: clamp(4.5rem, 9vh, 6rem);
+    opacity: 0; visibility: hidden;
+  }
+  .gl .temp {
+    display: flex; position: fixed; z-index: 3; align-items: center; gap: 0.75rem;
+    right: clamp(1rem, 4vw, 2.5rem); bottom: 1.1rem;
+    font-size: 0.75rem; color: var(--dim);
+  }
+  .temp input { width: 8rem; accent-color: var(--hot); }
+  .temp output { width: 2.5rem; color: var(--ink); }
+</style>
 </head>
 <body>
-    <div class="wrap">
-        <nav>
-            <span>promptnpray</span>
-            <a href="https://github.com/promptnpray" target="_blank" rel="noopener">GitHub ↗</a>
-        </nav>
 
-        <header>
-            <h1><span>Prompt</span><span class="pray">&amp;&nbsp;Pray</span></h1>
-            <div class="lede">
-                <p>I build software by talking to machines. Then I check whether they were listening.</p>
-                <p>This is a page about vibecoding and engineering, and the thin, important line between the two. The first one is fun. The second one is why the first one is allowed.</p>
-            </div>
-        </header>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="shade"></div>
+
+<header class="bar">
+  <span>promptnpray</span>
+  <a href="https://github.com/promptnpray" target="_blank" rel="noopener">github</a>
+</header>
+
+<main>
+  <section data-shape="title">
+    <div class="cap">
+      <h1>Prompt &amp; Pray: vibecoding and engineering.</h1>
+      <p>Every character on this screen is taken from this page's own source code. No images, no libraries. Scroll.</p>
     </div>
+  </section>
 
-    <main>
-        <section class="lab" aria-labelledby="lab-title">
-            <div class="wrap">
-                <h2 id="lab-title">Same prompt.<br>200 runs.</h2>
-                <p>A language model can answer the same request differently every time. Some of those answers work. Choose how much engineering you bring along.</p>
-
-                <div class="lab-grid">
-                    <div>
-                        <div class="prompt-box mono">&gt; build me the thing. make no mistakes.</div>
-                        <fieldset>
-                            <legend>Your precautions</legend>
-                            <label class="control">
-                                <input type="checkbox" data-risk="0.55">
-                                <span class="switch"></span>
-                                <span><b>Write a real spec</b><small>“The thing” gets a definition.</small></span>
-                            </label>
-                            <label class="control">
-                                <input type="checkbox" data-risk="0.45">
-                                <span class="switch"></span>
-                                <span><b>Run the tests</b><small>Trust, but execute.</small></span>
-                            </label>
-                            <label class="control">
-                                <input type="checkbox" data-risk="0.5">
-                                <span class="switch"></span>
-                                <span><b>Read the diff</b><small>Yes. All of it.</small></span>
-                            </label>
-                        </fieldset>
-                        <button type="button" id="pray">Pray again</button>
-                    </div>
-
-                    <div>
-                        <div class="score">
-                            <strong id="count">0</strong>
-                            <span>of 200 runs work</span>
-                        </div>
-                        <div class="runs" id="runs" aria-hidden="true"></div>
-                        <div class="legend mono">
-                            <span><i class="ok"></i>works</span>
-                            <span><i></i>“you're absolutely right”</span>
-                        </div>
-                        <p class="verdict" id="verdict" aria-live="polite"></p>
-                        <p class="footnote mono">A toy model with made-up odds, not a benchmark. The lesson is not made up.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="rules" aria-labelledby="rules-title">
-            <div class="wrap">
-                <h2 id="rules-title">House rules</h2>
-                <ol>
-                    <li>
-                        <h3>Vibes are a fine first draft.</h3>
-                        <p>Prototype at the speed of a half-formed thought. Just don't mistake the demo for the product.</p>
-                    </li>
-                    <li>
-                        <h3>“Done” is a claim, not a fact.</h3>
-                        <p>The model will announce success with total confidence. So run it. Click it. Break it on purpose.</p>
-                    </li>
-                    <li>
-                        <h3>You ship it, you own it.</h3>
-                        <p>“The AI wrote that part” is not an incident report. Your name is on the commit.</p>
-                    </li>
-                    <li>
-                        <h3>Delete with joy.</h3>
-                        <p>Code got cheap. Understanding did not. Four hundred lines nobody can explain are a liability, however fast they arrived.</p>
-                    </li>
-                    <li>
-                        <h3>Praying is allowed.</h3>
-                        <p>After the tests pass.</p>
-                    </li>
-                </ol>
-            </div>
-        </section>
-
-        <section class="work" aria-labelledby="work-title">
-            <div class="wrap">
-                <h2 id="work-title">Answered prayers</h2>
-                <p>Things that made it out of the chat window.</p>
-
-                <!-- one <article class="project"> per creation -->
-                <article class="project">
-                    <div class="about">
-                        <h3>portly</h3>
-                        <p>Explore and manage open ports from the terminal. Like <code class="mono">lsof</code>, but with style. Runs on macOS, Linux and Windows.</p>
-                        <a class="link" href="https://github.com/promptnpray/portly" target="_blank" rel="noopener">Read the source ↗</a>
-                    </div>
-                    <div class="term mono">
-                        <div><span class="p">$</span> npm install -g portly-cli</div>
-                        <div><span class="p">$</span> portly</div>
-                        <div class="c">↑ ↓&nbsp; pick a port</div>
-                        <div class="c">&nbsp;F&nbsp;&nbsp; filter, e.g. 3000 or node</div>
-                        <div class="c">&nbsp;K&nbsp;&nbsp; kill the process (asks first)</div>
-                        <div class="c">&nbsp;Q&nbsp;&nbsp; quit</div>
-                    </div>
-                </article>
-
-                <div class="next">Next prayer: pending. The tests are not green yet.</div>
-            </div>
-        </section>
-    </main>
-
-    <div class="wrap">
-        <footer>
-            <p class="big">Prompt boldly.<br><em>Verify anyway.</em></p>
-            <div class="small mono">
-                <span>© 2026 Prompt &amp; Pray</span>
-                <span>No warranty, express, implied or hallucinated.</span>
-            </div>
-        </footer>
+  <section data-shape="source">
+    <div class="cap">
+      <h2>Here it is, before the prayer.</h2>
+      <p>The whole site. One file. It draws itself using nothing but itself.</p>
+      <p>Hold the mouse button, or tap, and see what happens.</p>
     </div>
+  </section>
 
-    <script>
-        const TOTAL = 200;
-        const BASE_FAILURE = 0.69;
+  <section data-shape="knot">
+    <div class="cap">
+      <h2>You prompt. Something enormous turns it over.</h2>
+      <p>A few words go in, a few thousand lines come out. It feels like magic. It is a very confident guess.</p>
+    </div>
+  </section>
 
-        const grid = document.getElementById('runs');
-        const countEl = document.getElementById('count');
-        const verdictEl = document.getElementById('verdict');
-        const toggles = [...document.querySelectorAll('input[data-risk]')];
-        const cells = Array.from({ length: TOTAL }, () => {
-            const cell = document.createElement('i');
-            cell.className = 'run';
-            grid.appendChild(cell);
-            return cell;
-        });
+  <section data-shape="check">
+    <div class="cap">
+      <h2>So you check.</h2>
+      <p>Run it. Read it. Break it on purpose. <span class="hot">Done</span> is something you watched happen, not something a model told you.</p>
+    </div>
+  </section>
 
-        const verdicts = [
-            'This is vibecoding. Thrilling. Do not connect it to payments.',
-            'A precaution! Your future self noticed.',
-            'Now it is starting to look like a job.',
-            'This is engineering. It still is not 200, so you may pray.'
-        ];
+  <!-- one section per creation: data-word is what the characters spell -->
+  <section data-shape="word" data-word="portly" data-color="#8fd3ff">
+    <div class="cap">
+      <h2>portly</h2>
+      <p>Explore and manage open ports. Like <code>lsof</code>, but with style. macOS, Linux, Windows.</p>
+      <p><code>npm install -g portly-cli</code></p>
+      <p><a href="https://github.com/promptnpray/portly" target="_blank" rel="noopener">read the source</a></p>
+    </div>
+  </section>
 
-        let draws = [];
-        let prayers = 0;
+  <section data-shape="word" data-word="?" data-color="#8d897f">
+    <div class="cap">
+      <h2>Next creation: still compiling.</h2>
+      <p>The prompt is written. The tests have opinions.</p>
+    </div>
+  </section>
 
-        function reroll() {
-            draws = cells.map(() => Math.random());
+  <section data-shape="word" data-word="&amp;" data-color="#ff5a1f">
+    <div class="cap">
+      <h2>Prompt boldly. Verify anyway.</h2>
+      <p>The <span class="hot">&amp;</span> is where the engineering happens.</p>
+      <p><a href="https://github.com/promptnpray" target="_blank" rel="noopener">github.com/promptnpray</a></p>
+    </div>
+  </section>
+</main>
+
+<label class="temp">temperature
+  <input id="temp" type="range" min="0" max="2" step="0.01" value="0">
+  <output id="tempOut">0.00</output>
+</label>
+
+<script>
+(() => {
+  // taken before the script touches the DOM, so this is the page as written
+  const SOURCE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+  const canvas = document.getElementById('c');
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
+  if (!gl) return;
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const N = innerWidth < 700 ? 11000 : 24000;
+  const STRIDE = 8; // x y z size r g b a
+
+  const VERT = `#version 300 es
+  precision highp float;
+  layout(location=0) in vec4 aPosA;
+  layout(location=1) in vec4 aColA;
+  layout(location=2) in vec4 aPosB;
+  layout(location=3) in vec4 aColB;
+  layout(location=4) in vec4 aSeed;
+  uniform vec2 uRes, uPointer, uTilt;
+  uniform float uDpr, uT, uTime, uTemp, uSpinA, uSpinB, uHold, uBurst, uGlow;
+  out vec4 vColor;
+  flat out float vGlyph;
+
+  mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c,0,-s, 0,1,0, s,0,c); }
+  mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1,0,0, 0,c,s, 0,-s,c); }
+  mat2 rot(float a)  { float c = cos(a), s = sin(a); return mat2(c,s, -s,c); }
+
+  void main() {
+    float t = clamp((uT - aSeed.x * 0.4) / 0.6, 0.0, 1.0);
+    t = t * t * (3.0 - 2.0 * t);
+
+    vec3 a = aPosA.xyz, b = aPosB.xyz;
+    mat3 spin = rotX(0.55) * rotY(uTime * 0.35);
+    vec4 colA = aColA, colB = aColB;
+    vec3 lift = vec3(0.0, -uRes.y * 0.1, 0.0);
+    if (uSpinA > 0.5) { a = spin * a; colA.a *= clamp(0.55 + a.z / 260.0, 0.12, 1.0); a += lift; }
+    if (uSpinB > 0.5) { b = spin * b; colB.a *= clamp(0.55 + b.z / 260.0, 0.12, 1.0); b += lift; }
+    vec3 p = mix(a, b, t);
+
+    float flight = sin(3.14159265 * t);
+    float dir = aSeed.z > 0.3 ? 1.0 : -1.0;
+    p.xy = rot(flight * dir * (0.5 + aSeed.y)) * p.xy;
+    p.z += flight * (aSeed.z - 0.5) * 700.0;
+
+    vec3 n = sin(uTime * (0.6 + aSeed.xyz * 1.4) + aSeed.yzx * 6.2831);
+    p += n * (0.5 + uTemp * uTemp * 85.0);
+    p = rotY(uTilt.x) * rotX(uTilt.y) * p;
+
+    float persp = 1400.0 / max(1400.0 - p.z, 250.0);
+    vec2 s = p.xy * persp;
+
+    vec2 away = s - uPointer;
+    float dist = length(away);
+    vec2 n2 = away / max(dist, 0.001);
+    s += n2 * exp(-dist * dist / 4900.0) * 34.0;
+
+    float angle = aSeed.z * 6.2831 + uTime * (1.5 + aSeed.x * 2.5);
+    vec2 orbit = uPointer + vec2(cos(angle), sin(angle)) * (14.0 + aSeed.y * aSeed.y * 210.0);
+    s = mix(s, orbit, uHold * uHold);
+    s += n2 * uBurst * (80.0 + aSeed.x * 520.0);
+
+    gl_Position = vec4(s.x * 2.0 / uRes.x, -s.y * 2.0 / uRes.y, 0.0, 1.0);
+    vColor = mix(colA, colB, t);
+    float size = mix(aPosA.w, aPosB.w, t) * persp;
+    if (uGlow > 0.5) {
+      size *= 2.6;
+      vColor.a *= vColor.a > 0.5 ? 0.04 : 0.0;
+    }
+    gl_PointSize = size * uDpr;
+    vGlyph = aSeed.w;
+  }`;
+
+  const FRAG = `#version 300 es
+  precision highp float;
+  uniform sampler2D uAtlas;
+  uniform float uGlow;
+  in vec4 vColor;
+  flat in float vGlyph;
+  out vec4 outColor;
+  void main() {
+    float g = floor(vGlyph + 0.5);
+    vec2 uv = (vec2(mod(g, 16.0), floor(g / 16.0)) + gl_PointCoord) / vec2(16.0, 8.0);
+    float ink = texture(uAtlas, uv, uGlow > 0.5 ? 3.5 : -0.5).a;
+    outColor = vec4(vColor.rgb, vColor.a * ink);
+  }`;
+
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  const program = gl.createProgram();
+  gl.attachShader(program, compile(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  const U = {};
+  for (const name of ['uRes','uPointer','uTilt','uDpr','uT','uTime','uTemp','uSpinA','uSpinB','uHold','uBurst','uGlow']) {
+    U[name] = gl.getUniformLocation(program, name);
+  }
+
+  /* glyph atlas: printable ASCII in a 16 x 8 grid */
+  const atlas = document.createElement('canvas');
+  atlas.width = 1024; atlas.height = 512;
+  const a2d = atlas.getContext('2d');
+  a2d.font = '600 48px ui-monospace, Menlo, Consolas, monospace';
+  a2d.textAlign = 'center';
+  a2d.textBaseline = 'middle';
+  a2d.fillStyle = '#fff';
+  for (let code = 32; code < 127; code++) {
+    const i = code - 32;
+    a2d.fillText(String.fromCharCode(code), (i % 16) * 64 + 32, Math.floor(i / 16) * 64 + 34);
+  }
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+
+  /* the particles are the source: particle i carries the i-th visible character */
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const INK = rgb('#ece7dc'), HOT = rgb('#ff5a1f'), ICE = rgb('#8fd3ff'), MUTED = rgb('#77736a');
+
+  const colorAt = new Array(SOURCE.length).fill(INK);
+  const syntax = /(\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|\/\/ [^\n]*)|("[^"\n]*"|'[^'\n]*'|`)|(<\/?[a-zA-Z][\w-]*|\/?>)|\b(const|let|function|return|if|for|new|uniform|float|vec[234]|mat[23]|void|in|out)\b/g;
+  for (const m of SOURCE.matchAll(syntax)) {
+    const color = m[1] ? MUTED : m[2] ? ICE : HOT;
+    colorAt.fill(color, m.index, m.index + m[0].length);
+  }
+
+  const chars = [];
+  SOURCE.split('\n').reduce((offset, line, row) => {
+    for (let col = 0; col < line.length; col++) {
+      const code = line.charCodeAt(col);
+      if (code > 32 && code < 127) chars.push({ code, row, col, color: colorAt[offset + col] });
+    }
+    return offset + line.length + 1;
+  }, 0);
+
+  // deterministic noise so a resize rebuilds the same universe
+  let seedState = 1337;
+  const random = () => ((seedState = (seedState * 16807) % 2147483647) - 1) / 2147483646;
+
+  const seeds = new Float32Array(N * 4);
+  for (let i = 0; i < N; i++) {
+    seeds.set([random(), random(), random(), chars[i % chars.length].code - 32], i * 4);
+  }
+
+  function put(data, i, x, y, z, size, color, alpha) {
+    data.set([x, y, z, size, color[0], color[1], color[2], alpha], i * STRIDE);
+  }
+
+  function dust(data, i, W, H) {
+    put(data, i, (random() - 0.5) * W * 2.2, (random() - 0.5) * H * 2.2, -random() * 1600, 11, MUTED, random() < 0.3 ? 0.3 : 0);
+  }
+
+  function shuffled() {
+    const order = Array.from({ length: N }, (_, i) => i);
+    for (let i = N - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    return order;
+  }
+
+  /* draw something flat, then let characters occupy its pixels */
+  function raster(W, H, draw) {
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    draw(ctx);
+    const px = ctx.getImageData(0, 0, W, H).data;
+    let step = W < 700 ? 3.8 : 6.2, points;
+    do {
+      points = [];
+      for (let y = step / 2; y < H; y += step) {
+        for (let x = step / 2; x < W; x += step) {
+          const o = ((y | 0) * W + (x | 0)) * 4;
+          if (px[o + 3] > 130) points.push([x - W / 2, y - H / 2, [px[o] / 255, px[o + 1] / 255, px[o + 2] / 255]]);
         }
+      }
+      step += 0.4;
+    } while (points.length > N * 0.8);
 
-        // Toggles reuse the same draws, so a precaution can only turn failures into successes.
-        function render() {
-            const active = toggles.filter(t => t.checked);
-            const failure = active.reduce((f, t) => f * Number(t.dataset.risk), BASE_FAILURE);
-            let works = 0;
+    const data = new Float32Array(N * STRIDE);
+    const order = shuffled();
+    order.forEach((particle, i) => {
+      if (i < points.length) {
+        const [x, y, color] = points[i];
+        put(data, particle, x, y - H * 0.1, (random() - 0.5) * 8, step * 1.6, color, 1);
+      } else {
+        dust(data, particle, W, H);
+      }
+    });
+    return data;
+  }
 
-            cells.forEach((cell, i) => {
-                const ok = draws[i] >= failure;
-                if (ok) works++;
-                cell.classList.toggle('ok', ok);
-            });
+  function lines(ctx, W, H, rows) {
+    const font = px => `900 ${px}px "Arial Black", "Helvetica Neue", Arial, sans-serif`;
+    ctx.letterSpacing = '0px';
+    ctx.font = font(100);
+    const widest = Math.max(...rows.map(r => ctx.measureText(r.map(s => s[0]).join('')).width));
+    const size = Math.min(100 * W * 0.82 / widest, H * 0.56 / rows.length);
+    ctx.font = font(size);
+    ctx.textBaseline = 'middle';
+    ctx.letterSpacing = `${size * 0.05}px`;
+    rows.forEach((row, n) => {
+      let x = (W - ctx.measureText(row.map(s => s[0]).join('')).width) / 2;
+      const y = H / 2 + (n - (rows.length - 1) / 2) * size * 1.04;
+      for (const [text, color] of row) {
+        ctx.fillStyle = color;
+        ctx.fillText(text, x, y);
+        x += ctx.measureText(text).width;
+      }
+    });
+  }
 
-            countEl.textContent = works;
-            verdictEl.textContent = prayers && !active.length
-                ? 'Prayers so far: ' + prayers + '. Praying reshuffles which runs fail. It does not improve the odds.'
-                : verdicts[active.length];
+  const SHAPES = {
+    title: (W, H) => raster(W, H, ctx => lines(ctx, W, H, [
+      [['PROMPT', '#ece7dc']],
+      [['&', '#ff5a1f'], [' PRAY', '#ece7dc']]
+    ])),
+
+    word: (W, H, el) => raster(W, H, ctx => lines(ctx, W, H, [[[el.dataset.word, el.dataset.color]]])),
+
+    check: (W, H) => raster(W, H, ctx => {
+      const r = Math.min(W * 0.36, H * 0.27);
+      ctx.strokeStyle = '#b6ff3c';
+      ctx.lineWidth = r * 0.34;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - r, H / 2);
+      ctx.lineTo(W / 2 - r * 0.28, H / 2 + r * 0.66);
+      ctx.lineTo(W / 2 + r, H / 2 - r * 0.7);
+      ctx.stroke();
+    }),
+
+    source: (W, H) => {
+      const data = new Float32Array(N * STRIDE);
+      const size = W < 700 ? 11 : 13.5;
+      const advance = size * 0.46, leading = size * 0.94;
+      const columnWidth = advance * 66;
+      const columns = Math.max(1, Math.ceil(W / columnWidth));
+      const rows = Math.floor((H - 70) / leading);
+      // long lines wrap inside their column instead of running into the next one
+      let row = -1, lastLine = -1, lastWrap = 0;
+      for (let i = 0; i < N; i++) {
+        const ch = chars[i % chars.length];
+        const wrap = Math.floor(ch.col / 62);
+        if (ch.row !== lastLine || wrap !== lastWrap) { row++; lastLine = ch.row; lastWrap = wrap; }
+        const column = Math.floor(row / rows);
+        if (i < chars.length && column < columns) {
+          const x = -W / 2 + 14 + column * columnWidth + (ch.col % 62) * advance;
+          const y = -H / 2 + 58 + (row % rows) * leading;
+          put(data, i, x, y, 0, size, ch.color, 0.92);
+        } else {
+          dust(data, i, W, H);
         }
+      }
+      return data;
+    },
 
-        toggles.forEach(t => t.addEventListener('change', render));
-        document.getElementById('pray').addEventListener('click', () => {
-            prayers++;
-            reroll();
-            render();
-        });
+    knot: (W, H) => {
+      const data = new Float32Array(N * STRIDE);
+      const R = Math.min(W * 0.13, H * 0.088);
+      for (let i = 0; i < N; i++) {
+        const u = random() * Math.PI * 2, v = random() * Math.PI * 2;
+        const curve = t => {
+          const r = 2 + Math.cos(3 * t);
+          return [r * Math.cos(2 * t) * R, r * Math.sin(2 * t) * R, Math.sin(3 * t) * R * 1.3];
+        };
+        const c = curve(u), ahead = curve(u + 0.01);
+        const T = normalize(ahead.map((n, k) => n - c[k]));
+        const side = normalize([T[1], -T[0], 0]);
+        const up = [T[1] * side[2] - T[2] * side[1], T[2] * side[0] - T[0] * side[2], T[0] * side[1] - T[1] * side[0]];
+        const tube = R * 0.46;
+        const p = c.map((n, k) => n + (side[k] * Math.cos(v) + up[k] * Math.sin(v)) * tube);
+        const mix = 0.5 + 0.5 * Math.sin(u * 2 + v * 0.5);
+        const color = HOT.map((n, k) => n + (INK[k] - n) * mix);
+        put(data, i, p[0], p[1], p[2], 9, color, 0.48);
+      }
+      return data;
+    }
+  };
 
-        reroll();
-        render();
-    </script>
+  function normalize(v) {
+    const l = Math.hypot(...v) || 1;
+    return v.map(n => n / l);
+  }
+
+  const sections = [...document.querySelectorAll('section')];
+  const caps = sections.map(s => s.querySelector('.cap'));
+  const seedBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, seedBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+
+  let W, H, dpr, buffers = [], pairs = [], spins = [];
+
+  function upload(data) {
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    return buffer;
+  }
+
+  function pair(from, to) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    [from, to].forEach((buffer, n) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      [0, 1].forEach(part => {
+        const loc = n * 2 + part;
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, STRIDE * 4, part * 16);
+      });
+    });
+    gl.bindBuffer(gl.ARRAY_BUFFER, seedBuffer);
+    gl.enableVertexAttribArray(4);
+    gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 0, 0);
+    return vao;
+  }
+
+  function build() {
+    W = innerWidth; H = innerHeight;
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+
+    buffers.forEach(b => gl.deleteBuffer(b));
+    pairs.forEach(v => gl.deleteVertexArray(v));
+    seedState = 4242;
+
+    const noise = new Float32Array(N * STRIDE);
+    for (let i = 0; i < N; i++) dust(noise, i, W * 2, H * 2);
+
+    buffers = sections.map(s => upload(SHAPES[s.dataset.shape](W, H, s)));
+    buffers.push(upload(noise));
+    spins = sections.map(s => s.dataset.shape === 'knot' ? 1 : 0);
+    pairs = sections.slice(1).map((_, i) => pair(buffers[i], buffers[i + 1]));
+    pairs.push(pair(buffers[buffers.length - 1], buffers[0])); // intro: noise to title
+  }
+
+  /* scroll position expressed as "which shape, and how far to the next" */
+  const center = i => sections[i].offsetTop + sections[i].offsetHeight / 2 - innerHeight / 2;
+
+  function scrollTarget() {
+    const y = scrollY;
+    for (let i = 0; i < sections.length - 1; i++) {
+      const from = center(i), to = center(i + 1);
+      if (y < to) {
+        const f = Math.max(0, (y - from) / (to - from));
+        return i + Math.min(1, Math.max(0, (f - 0.1) / 0.8));
+      }
+    }
+    return sections.length - 1;
+  }
+
+  const pointer = { x: 9999, y: 9999, down: false, seen: false };
+  let hold = 0, burst = 0, temp = 0;
+
+  addEventListener('pointermove', e => {
+    pointer.x = e.clientX - W / 2; pointer.y = e.clientY - H / 2; pointer.seen = true;
+  });
+  addEventListener('pointerdown', e => {
+    if (e.target.closest('a, label, input') || still) return;
+    pointer.x = e.clientX - W / 2; pointer.y = e.clientY - H / 2;
+    if (e.pointerType === 'mouse') { pointer.down = true; e.preventDefault(); }
+    else burst = 0.45;
+  });
+  addEventListener('pointerup', () => {
+    if (pointer.down) burst = hold;
+    pointer.down = false; hold = 0;
+  });
+  addEventListener('pointercancel', () => { pointer.down = false; });
+  addEventListener('blur', () => { pointer.down = false; });
+  document.documentElement.addEventListener('pointerleave', () => { pointer.x = pointer.y = 9999; pointer.seen = false; });
+
+  const tempInput = document.getElementById('temp');
+  const tempOut = document.getElementById('tempOut');
+  tempInput.addEventListener('input', () => { tempOut.textContent = Number(tempInput.value).toFixed(2); });
+
+  // keyboard users tabbing to a link land on the matching shape
+  caps.forEach((cap, i) => sections[i].addEventListener('focusin', () => scrollTo(0, center(i))));
+
+  let resizeTimer;
+  addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      // mobile toolbars change the height constantly; only rebuild for real changes
+      if (innerWidth !== W || Math.abs(innerHeight - H) > 120) build();
+    }, 200);
+  });
+
+  document.documentElement.classList.add('gl');
+  build();
+
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+  gl.clearColor(6 / 255, 6 / 255, 7 / 255, 1);
+
+  let position = scrollTarget(), intro = still || position > 0.01 ? 1 : 0, last = performance.now(), clock = 0;
+  const tilt = { x: 0, y: 0 };
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!still) clock += dt;
+
+    const ease = k => still ? 1 : 1 - Math.exp(-dt * k);
+    position += (scrollTarget() - position) * ease(7);
+    intro = Math.min(1, intro + dt / 2.8);
+    temp += (Number(tempInput.value) - temp) * ease(6);
+    hold = pointer.down ? Math.min(1, hold + dt * 1.6) : hold;
+    burst *= Math.exp(-dt * 3.2);
+    tilt.x += ((pointer.seen ? pointer.x / W : 0) * 0.22 - tilt.x) * ease(3);
+    tilt.y += ((pointer.seen ? -pointer.y / H : 0) * 0.14 - tilt.y) * ease(3);
+
+    const introducing = intro < 1 && position < 0.01;
+    const k = Math.min(sections.length - 2, Math.floor(position));
+    gl.bindVertexArray(pairs[introducing ? pairs.length - 1 : k]);
+    gl.uniform1f(U.uT, introducing ? intro : position - k);
+    gl.uniform1f(U.uSpinA, introducing ? 0 : spins[k]);
+    gl.uniform1f(U.uSpinB, introducing ? 0 : spins[k + 1]);
+    gl.uniform2f(U.uRes, W, H);
+    gl.uniform2f(U.uPointer, pointer.x, pointer.y);
+    gl.uniform2f(U.uTilt, tilt.x, tilt.y);
+    gl.uniform1f(U.uDpr, dpr);
+    gl.uniform1f(U.uTime, clock);
+    gl.uniform1f(U.uTemp, temp);
+    gl.uniform1f(U.uHold, hold);
+    gl.uniform1f(U.uBurst, burst);
+
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    for (const glow of [1, 0]) {
+      gl.uniform1f(U.uGlow, glow);
+      gl.drawArrays(gl.POINTS, 0, N);
+    }
+
+    caps.forEach((cap, i) => {
+      const opacity = Math.min(1, Math.max(0, 1.7 - Math.abs(position - i) * 3.4));
+      cap.style.opacity = opacity;
+      cap.style.visibility = opacity > 0 ? 'visible' : 'hidden';
+    });
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
